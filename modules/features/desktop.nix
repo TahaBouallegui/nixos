@@ -26,11 +26,12 @@
       pkgs.kicad
       # ark stays the registered handler for application/* archives
       # (xdg-mime resolves org.kde.ark.desktop); dolphin the kio/trash
-      # fallback for yazi. The kio bits are what plasma6 used to bundle.
+      # fallback for yazi (kio-extras = archive browsing, sftp/ftp/smb,
+      # previews; kio-admin was dropped — admin:// needs a polkit agent,
+      # which plasma used to run and nothing does under niri).
       pkgs.kdePackages.ark
       pkgs.kdePackages.dolphin
       pkgs.kdePackages.kio-extras
-      pkgs.kdePackages.kio-admin
       pkgs.tutanota-desktop
       pkgs.pdfarranger
       pkgs.papers # PDF/document viewer (libadwaita); owns application/pdf below
