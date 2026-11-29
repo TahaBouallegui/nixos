@@ -10,6 +10,7 @@
       dates = "weekly";
       options = "--delete-older-than 30d";
     };
+    nix.settings.auto-optimise-store = true;
 
     nixpkgs.config.allowUnfree = true;
     programs.nix-ld.enable = true;
