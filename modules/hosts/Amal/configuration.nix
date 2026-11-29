@@ -6,10 +6,7 @@
   inputs,
   ...
 }: {
-  flake.nixosModules.amalConfiguration = {
-    pkgs,
-    ...
-  }: {
+  flake.nixosModules.amalConfiguration = {pkgs, ...}: {
     imports = [
       # Include the results of the hardware scan.
       self.nixosModules.amalHardware
@@ -82,8 +79,6 @@
       LC_TELEPHONE = "fr_FR.UTF-8";
       LC_TIME = "fr_FR.UTF-8";
     };
-
-    services.desktopManager.plasma6.enable = true;
 
     # Enable CUPS to print documents.
     services.printing.enable = true;

@@ -24,6 +24,13 @@
       pkgs.mpv
       pkgs.burpsuite
       pkgs.kicad
+      # ark stays the registered handler for application/* archives
+      # (xdg-mime resolves org.kde.ark.desktop); dolphin the kio/trash
+      # fallback for yazi. The kio bits are what plasma6 used to bundle.
+      pkgs.kdePackages.ark
+      pkgs.kdePackages.dolphin
+      pkgs.kdePackages.kio-extras
+      pkgs.kdePackages.kio-admin
       pkgs.tutanota-desktop
       pkgs.pdfarranger
       pkgs.papers # PDF/document viewer (libadwaita); owns application/pdf below
@@ -58,6 +65,14 @@
       })
     ];
 
+    # What services.desktopManager.plasma6 used to enable implicitly and
+    # nothing here otherwise covers: fwupd (LVFS firmware updates) and dconf
+    # (GTK gsettings, portal file-choosers). Portals, the niri session,
+    # xwayland-satellite, pipewire and upower come from niri/noctalia/the
+    # host config, so they survived plasma6's removal without being set here.
+    services.fwupd.enable = true;
+    programs.dconf.enable = true;
+
     # Plasma6 (Okular, Gwenview, Ark, ...) and niri-side apps (pdfarranger,
     # zathura, qview, mpv, ...) both register MIME claims with nothing
     # picking a winner, so resolution falls to arbitrary tiebreaking -- e.g.
@@ -85,8 +100,8 @@
       # (`Exec=kitty +open %U`, NoDisplay=true, MimeType lists inode/directory).
       # kitty has no directory handler, so "open the containing folder" -- e.g.
       # dsh's present-card button -- spawns a terminal whose child immediately
-      # fails. Point it at the yazi entry defined above instead (Dolphin stays
-      # installed via plasma6, just not as the handler).
+      # fails. Point it at the yazi entry defined above instead (Dolphin is
+      # installed explicitly above, just not as the handler).
       inode/directory=org.atb.yazi.desktop
       video/mp4=mpv.desktop
       video/x-matroska=mpv.desktop
