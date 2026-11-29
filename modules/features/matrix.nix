@@ -39,6 +39,13 @@
         # register_new_matrix_user on PATH -- the closed-registration story:
         # nobody can self-register, accounts are made on the host with the
         # shared secret. See the preStart block below for the secret file.
+        # (the config is a *store* path here -- this module creates no
+        # /etc/matrix-synapse/, so the nixpkgs docs' /etc example does not
+        # apply; resolve the path straight off the running unit:)
+        #   sudo register_new_matrix_user \
+        #     -c "$(systemctl cat matrix-synapse | grep -m1 -oE '/nix/store/[a-z0-9]+-homeserver.yaml')" \
+        #     -c /var/lib/matrix-synapse/registration-secret.yaml \
+        #     -a http://localhost:8008
         enableRegistrationScript = true;
 
         settings = {
