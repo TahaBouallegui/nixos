@@ -18,8 +18,9 @@
 
       # wl-paste clipboard watchers for iNiR's Mod+V history run as
       # niri spawn-at-startup (see features/niri.nix), outside the inir
-      # wrapper's own PATH.
-      extraPackages = [pkgs.wl-clipboard];
+      # wrapper's own PATH. secret-tool (libsecret) is what iNiR's
+      # KeyringStorage shells out to for API keys / web "Safe Storage".
+      extraPackages = [pkgs.wl-clipboard pkgs.libsecret];
     };
 
     # The shell itself is a systemd *user* service the module wires to
