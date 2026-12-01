@@ -71,26 +71,6 @@
         "type": "github"
       }
     },
-    "inir": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794594781,
-        "narHash": "sha256-VryCa7VTiCaCJeQfx2G2kntrwL5/Brm+xgroplRlmpk=",
-        "owner": "snowarch",
-        "repo": "iNiR",
-        "rev": "28365436c2a00d083d29503aacfc0b5b321d67c6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "snowarch",
-        "repo": "iNiR",
-        "type": "github"
-      }
-    },
     "libnbtplusplus": {
       "flake": false,
       "locked": {
@@ -276,7 +256,6 @@
         "flake-parts": "flake-parts",
         "flux": "flux",
         "import-tree": "import-tree",
-        "inir": "inir",
         "microvm": "microvm",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",

@@ -44,14 +44,6 @@
       url = "github:ElyPrismLauncher/Launcher";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # iNiR desktop shell for niri; its flake ships nixosModules.inir and pins its
-    # own subprojects (qs-rs, inir-accel, inir-cli, webengine) as prebuilt inputs,
-    # so no extra inputs are needed here.
-    inir = {
-      url = "github:snowarch/iNiR";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules);

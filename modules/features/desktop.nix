@@ -3,8 +3,8 @@
     selfpkgs = self.packages."${pkgs.stdenv.hostPlatform.system}";
   in {
     imports = [
-      self.nixosModules.inir
       self.nixosModules.librewolf
+      self.nixosModules.noctalia
       self.nixosModules.pkgs-stable
       self.nixosModules.opennow
 
@@ -13,8 +13,8 @@
     programs.niri.enable = true;
     programs.niri.package = selfpkgs.desktop;
 
-    # iNiR arrives via self.nixosModules.inir (programs.inir); its shell is a
-    # systemd user unit started with niri.service, so nothing spawns it here.
+    # noctalia itself arrives via self.nixosModules.noctalia
+    # (programs.noctalia.package) and is started by niri's spawn-at-startup.
     environment.systemPackages = [
       selfpkgs.terminal
       pkgs.libreoffice
@@ -70,8 +70,8 @@
     # What services.desktopManager.plasma6 used to enable implicitly and
     # nothing here otherwise covers: fwupd (LVFS firmware updates) and dconf
     # (GTK gsettings, portal file-choosers). Portals, the niri session,
-    # xwayland-satellite, pipewire and upower come from niri/inir/the host
-    # config, so they survived plasma6's removal without being set here.
+    # xwayland-satellite, pipewire and upower come from niri/noctalia/the
+    # host config, so they survived plasma6's removal without being set here.
     services.fwupd.enable = true;
     programs.dconf.enable = true;
 
