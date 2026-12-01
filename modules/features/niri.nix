@@ -20,7 +20,8 @@
       config = {
         settings =
           let
-            noctaliaExe = lib.getExe config.pkgs.noctalia;
+            noctaliaExe = lib.getExe
+              self.packages."${pkgs.stdenv.hostPlatform.system}".noctalia;
           in
           {
             window-rules = [
