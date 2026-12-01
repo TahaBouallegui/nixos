@@ -7,6 +7,8 @@
       self.nixosModules.librewolf
       self.nixosModules.noctalia
       self.nixosModules.pkgs-stable
+      self.nixosModules.opennow
+
     ];
 
     programs.niri.enable = true;
