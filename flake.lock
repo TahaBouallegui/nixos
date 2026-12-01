@@ -35,22 +35,6 @@
         "type": "github"
       }
     },
-    "flatpak": {
-      "locked": {
-        "lastModified": 1795464912,
-        "narHash": "sha256-YaAqs5om7pikQIq29qT6cSzQHwVVp53Y8iZGW3oleiE=",
-        "owner": "in-a-dil-emma",
-        "repo": "declarative-flatpak",
-        "rev": "a3916c8f95813b8f457cca0f89e4d7c3ae3fda22",
-        "type": "github"
-      },
-      "original": {
-        "owner": "in-a-dil-emma",
-        "ref": "latest",
-        "repo": "declarative-flatpak",
-        "type": "github"
-      }
-    },
     "flux": {
       "inputs": {
         "mcman": "mcman",
@@ -290,7 +274,6 @@
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
-        "flatpak": "flatpak",
         "flux": "flux",
         "import-tree": "import-tree",
         "inir": "inir",

@@ -20,10 +20,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    flatpak = {
-      url = "github:in-a-dil-emma/declarative-flatpak/latest";
-    };
-
     flux = {
       url = "github:iogamaster/flux";
       inputs.nixpkgs.follows = "nixpkgs";

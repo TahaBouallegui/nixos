@@ -3,7 +3,6 @@
     selfpkgs = self.packages."${pkgs.stdenv.hostPlatform.system}";
   in {
     imports = [
-      self.nixosModules.flatpak
       self.nixosModules.inir
       self.nixosModules.librewolf
       self.nixosModules.pkgs-stable
