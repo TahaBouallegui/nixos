@@ -42,6 +42,19 @@
       # Bibata-Modern-Ice (see features/niri.nix).
       pkgs.bibata-cursors
 
+      # Icon + GTK themes. Plasma6 shipped the breeze icon theme; removing it
+      # left dconf and ~/.config/gtk-{3,4}.0/settings.ini (which already ask
+      # for WhiteSur-dark + adw-gtk3-dark) pointing at themes nothing
+      # provides — GTK fell back to Adwaita, and KDE (kdeglobals, which
+      # carries no IconTheme= line) to hicolor: hence the bare file
+      # explorers. Install what the existing picks ask for.
+      # breeze-icons stays as the safety net: KDE's hardcoded icon-theme
+      # fallback name is "breeze", and it covers symbolic gaps WhiteSur's
+      # inheritance chain doesn't.
+      pkgs.whitesur-icon-theme
+      pkgs.adw-gtk3
+      pkgs.kdePackages.breeze-icons
+
       # xdg-open target for folders: the flake's configured yazi wrapper
       # (selfpkgs.yazi, the same one features/fish.nix binds) inside a kitty
       # window (selfpkgs.terminal, the configured kitty wrapper). NixOS has no
@@ -74,6 +87,14 @@
     # host config, so they survived plasma6's removal without being set here.
     services.fwupd.enable = true;
     programs.dconf.enable = true;
+
+    # XWayland/GTK cursor env, unified on the Bibata variant niri's seat uses
+    # (niri.nix xcursor-theme). The stale capitaine-cursors-light in
+    # dconf/settings.ini was never installed -- silently falling back.
+    environment.sessionVariables = {
+      XCURSOR_THEME = "Bibata-Modern-Ice";
+      XCURSOR_SIZE = "24";
+    };
 
     # Plasma6 (Okular, Gwenview, Ark, ...) and niri-side apps (pdfarranger,
     # zathura, qview, mpv, ...) both register MIME claims with nothing
