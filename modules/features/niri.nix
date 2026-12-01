@@ -18,32 +18,23 @@
       };
 
       config = {
-        settings =
-          let
-            noctaliaExe = lib.getExe config.pkgs.noctalia;
-          in
-          {
+        settings = {
             window-rules = [
               {
                 geometry-corner-radius = 8;
                 clip-to-geometry = true;
               }
-              # Noctalia's Settings window looks best floating, per upstream niri docs.
-              {
-                matches = [ { app-id = "dev.noctalia.Noctalia"; } ];
-                open-floating = true;
-                default-column-width = {
-                  fixed = 1080;
-                };
-                default-window-height = {
-                  fixed = 920;
-                };
-              }
             ];
             layer-rules = [
-              # Noctalia v5 wallpaper backdrop (needs [niri/backdrop] enabled in its Settings).
+              # iNiR paints its wallpaper on backdrop layer surfaces (one per
+              # panel family); niri must render them between the background and
+              # the windows.
               {
-                matches = [ { namespace = "^noctalia-backdrop"; } ];
+                matches = [ { namespace = "quickshell:iiBackdrop"; } ];
+                place-within-backdrop = true;
+              }
+              {
+                matches = [ { namespace = "quickshell:wBackdrop"; } ];
                 place-within-backdrop = true;
               }
             ];
@@ -156,15 +147,23 @@
               "Mod+Shift+9".move-column-to-workspace = "w8";
               "Mod+Shift+0".move-column-to-workspace = "w9";
 
-              "Mod+S".spawn-sh = "${noctaliaExe} msg panel-toggle launcher";
-              "XF86AudioMicMute".spawn-sh = "${config.pkgs.alsa-utils}/bin/amixer sset Capture toggle";
-              "XF86AudioMute".spawn-sh = "${noctaliaExe} msg volume-mute";
-              "XF86AudioRaiseVolume".spawn-sh = "${noctaliaExe} msg volume-up";
-              "XF86AudioLowerVolume".spawn-sh = "${noctaliaExe} msg volume-down";
-              "XF86MonBrightnessDown".spawn-sh = "${noctaliaExe} msg brightness-down";
-              "XF86MonBrightnessUp".spawn-sh = "${noctaliaExe} msg brightness-up";
+              # iNiR overlays; `inir` is on PATH via the module's systemPackages.
+              "Mod+S".spawn-sh = "inir overview toggle";
+              "Ctrl+Alt+Delete".spawn-sh = "inir session toggle";
 
-              "Ctrl+Alt+Delete".spawn-sh = "${noctaliaExe} msg panel-toggle session";
+              # Audio/brightness routed through iNiR so the OSD follows the
+              # panel family. (niri's allow-when-locked=true is a kdl *property*;
+              # the wrapper-modules settings encoder emits attrset entries as kdl
+              # *nodes*, so niri reads it as a second action and refuses the
+              # config — these keys are therefore inert while the screen is
+              # locked. Upstream iNiR ships these binds seeded in its own
+              # config.d if that ever needs restoring.)
+              "XF86AudioMicMute".spawn-sh = "inir audio micMute";
+              "XF86AudioMute".spawn-sh = "inir audio mute";
+              "XF86AudioRaiseVolume".spawn-sh = "inir audio volumeUp";
+              "XF86AudioLowerVolume".spawn-sh = "inir audio volumeDown";
+              "XF86MonBrightnessDown".spawn-sh = "inir brightness decrement";
+              "XF86MonBrightnessUp".spawn-sh = "inir brightness increment";
 
               "Mod+Ctrl+H".set-column-width = "-5%";
               "Mod+Ctrl+L".set-column-width = "+5%";
@@ -198,12 +197,23 @@
                 {
                   key = "b";
                   desc = "Bluetooth radio toggle";
-                  cmd = "${noctaliaExe} msg bluetooth-toggle";
+                  cmd = lib.getExe (
+                    config.pkgs.writeShellApplication {
+                      name = "bt-power-toggle";
+                      text = ''
+                        if bluetoothctl show | grep -q "Powered: yes"; then
+                          bluetoothctl power off
+                        else
+                          bluetoothctl power on
+                        fi
+                      '';
+                    }
+                  );
                 }
                 {
                   key = "w";
                   desc = "Control center (network tab)";
-                  cmd = "${noctaliaExe} msg panel-toggle control-center network";
+                  cmd = "inir controlPanel open";
                 }
                 {
                   key = "l";
@@ -259,7 +269,23 @@
 
             xwayland-satellite.path = lib.getExe config.pkgs.xwayland-satellite;
 
-            spawn-at-startup = [ noctaliaExe ];
+            spawn-at-startup = [
+              # Clipboard history behind iNiR's Mod+V: wl-paste feeds the
+              # shell's accel store. The watcher scripts live in the user's
+              # synced shell copy (~/.config/quickshell/inir), created by
+              # inir.service (starts with niri.service) — the first login
+              # after a package switch may race it; later sessions are fine.
+              [
+                "bash"
+                "-c"
+                "wl-paste --no-newline --type text --watch ~/.config/quickshell/inir/scripts/lib/accel-run clipboard-store &"
+              ]
+              [
+                "bash"
+                "-c"
+                "wl-paste --type image --watch ~/.config/quickshell/inir/scripts/clipboard-image-store.sh &"
+              ]
+            ];
           };
       };
     };
