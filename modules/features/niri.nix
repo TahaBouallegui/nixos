@@ -51,6 +51,7 @@
             outputs = {
               "eDP-1" = {
                 mode = "1920x1080@60.020";
+                scale = 1.25;
                 position = _: {
                   props = {
                     x = 0;
