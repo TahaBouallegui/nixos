@@ -8,7 +8,12 @@
     cfg = config.matrix;
     # Everything a client touches goes through nginx: synapse itself only
     # listens on localhost. 8080 is the public (tailnet) entry point.
-    baseUrl = "http://${cfg.serverName}:8080";
+    # HTTPS is NOT cosmetic: Element refuses to start at all outside a secure
+    # context ("Browser missing feature: crypto/securecontext" -> the
+    # unsupported-browser page, blank after continue; verified with headless
+    # chromium against the http vhost). Browsers only expose WebCrypto over
+    # https or localhost, so a self-signed cert (below) is the tailnet answer.
+    baseUrl = "https://${cfg.serverName}:8080";
   in {
     options.matrix.serverName = lib.mkOption {
       type = lib.types.str;
@@ -103,6 +108,37 @@
         fi
       '';
 
+      # Self-signed cert for the nginx vhost, generated once on first
+      # activation and kept in state (never the nix store -- key material,
+      # same rule as the registration secret). Clicking through the browser
+      # warning is enough for Element's secure-context gate; or import the
+      # .crt into a device's trust store once to silence it. Regenerate by
+      # deleting both files + restarting nginx (10-year validity).
+      systemd.services.matrix-tls-cert = {
+        description = "Generate the self-signed Matrix TLS cert (first time only)";
+        serviceConfig.Type = "oneshot";
+        script = let
+          tlsDir = "/var/lib/matrix-tls";
+          crt = "${tlsDir}/${cfg.serverName}.crt";
+          key = "${tlsDir}/${cfg.serverName}.key";
+        in ''
+          install -d -m 0755 ${tlsDir}
+          if [ ! -e ${crt} ]; then
+            (umask 077; ${pkgs.openssl}/bin/openssl req -x509 -newkey rsa:2048 -nodes \
+              -keyout ${key} -out ${crt} -days 3650 \
+              -subj "/CN=${cfg.serverName}" \
+              -addext "subjectAltName=DNS:${cfg.serverName}")
+          fi
+        '';
+      };
+
+      # nginx -t in nginx's pre-start reads the cert files, so the generator
+      # must run first (these two render as Requires=/After= in [Unit]).
+      systemd.services.nginx = {
+        requires = ["matrix-tls-cert.service"];
+        after = ["matrix-tls-cert.service"];
+      };
+
       services.nginx = {
         enable = true;
         recommendedGzipSettings = true;
@@ -115,10 +151,18 @@
           # tailnet-only box that trade is acceptable -- revisit if this
           # ever gets a public domain.
           "${cfg.serverName}" = {
+            # onlySSL + ssl=true on the listen lines: the module renders
+            # "listen ... ssl" and emits ssl_certificate/key; plain http on
+            # 8080 then just gets nginx's 400, which is what we want -- no
+            # redirect block (forceSSL's 301 would drop the :8080 port).
+            onlySSL = true;
+            sslCertificate = "/var/lib/matrix-tls/${cfg.serverName}.crt";
+            sslCertificateKey = "/var/lib/matrix-tls/${cfg.serverName}.key";
             listen = [
               {
                 addr = "0.0.0.0";
                 port = 8080;
+                ssl = true;
               }
               {
                 # Bracketed: the nginx module renders "listen <addr>:<port>",
@@ -127,11 +171,18 @@
                 # catches this). nginx wants IPv6 literals as [::]:port.
                 addr = "[::]";
                 port = 8080;
+                ssl = true;
               }
             ];
             root = pkgs.element-web.override {
               conf = {
-                default_server_config."m.homeserver".base_url = baseUrl;
+                default_server_config."m.homeserver" = {
+                  base_url = baseUrl;
+                  # wrapper default carries server_name "matrix.org" under
+                  # the base_url -- Element matches it against the connecting
+                  # homeserver, so it must be ours.
+                  server_name = cfg.serverName;
+                };
               };
             };
             locations."= /.well-known/matrix/client".extraConfig = ''
