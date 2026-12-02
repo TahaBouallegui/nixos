@@ -114,6 +114,11 @@
       # warning is enough for Element's secure-context gate; or import the
       # .crt into a device's trust store once to silence it. Regenerate by
       # deleting both files + restarting nginx (10-year validity).
+      # nginx.service runs as User=nginx (module default), ExecStartPre's
+      # `nginx -t` included -- root-owned 0600 files make that test die with
+      # 'cannot load certificate ... Permission denied' and the whole
+      # activation with it. Hence the ownership lines, re-applied on every
+      # start so existing files self-heal.
       systemd.services.matrix-tls-cert = {
         description = "Generate the self-signed Matrix TLS cert (first time only)";
         serviceConfig.Type = "oneshot";
@@ -129,6 +134,9 @@
               -subj "/CN=${cfg.serverName}" \
               -addext "subjectAltName=DNS:${cfg.serverName}")
           fi
+          chown root:nginx ${crt} ${key}
+          chmod 0644 ${crt}
+          chmod 0640 ${key}
         '';
       };
 
