@@ -25,6 +25,14 @@
       # these two lines are the declarative form of the manual
       # CREATE ROLE/CREATE DATABASE step in the nixpkgs matrix docs.
       # Synapse connects over the unix socket, so peer auth needs no password.
+      # TRAP: ensureDatabases copies the CLUSTER's locale. On a cluster
+      # initdb'd under i18n.defaultLocale = en_US.UTF-8 (lingangu) the DB
+      # gets en_US.UTF-8 collation, and synapse refuses to start
+      # ("incorrect collation of 'en_US.UTF-8'. Should be 'C'" -- postgres.py
+      # compares exactly, C.UTF-8 rejected too). One-time fix while the DB
+      # is still empty:
+      #   sudo -u postgres psql -d postgres -c 'DROP DATABASE "matrix-synapse";' \
+      #   && sudo -u postgres psql -d postgres -c "CREATE DATABASE \"matrix-synapse\" OWNER \"matrix-synapse\" TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C';"
       services.postgresql = {
         enable = true;
         ensureUsers = [
@@ -39,13 +47,12 @@
         # register_new_matrix_user on PATH -- the closed-registration story:
         # nobody can self-register, accounts are made on the host with the
         # shared secret. See the preStart block below for the secret file.
-        # (the config is a *store* path here -- this module creates no
-        # /etc/matrix-synapse/, so the nixpkgs docs' /etc example does not
-        # apply; resolve the path straight off the running unit:)
-        #   sudo register_new_matrix_user \
-        #     -c "$(systemctl cat matrix-synapse | grep -m1 -oE '/nix/store/[a-z0-9]+-homeserver.yaml')" \
-        #     -c /var/lib/matrix-synapse/registration-secret.yaml \
-        #     -a http://localhost:8008
+        # The nixpkgs module's wrapper (installed as
+        # matrix-synapse-register_new_matrix_user, synapse.nix:65) auto-appends
+        # ALL config files (homeserver.yaml + extraConfigFiles) and the
+        # listener URL -- pass the user flags ONLY; repeating -c/URL double-fills
+        # the positional and argparse dies with "unrecognized arguments":
+        #   sudo matrix-synapse-register_new_matrix_user -a
         enableRegistrationScript = true;
 
         settings = {
@@ -114,7 +121,11 @@
                 port = 8080;
               }
               {
-                addr = "::";
+                # Bracketed: the nginx module renders "listen <addr>:<port>",
+                # so bare "::" emits "listen :::8080" and nginx -t dies with
+                # 'invalid port in ":::8080"' (a failed pre-start; eval never
+                # catches this). nginx wants IPv6 literals as [::]:port.
+                addr = "[::]";
                 port = 8080;
               }
             ];
