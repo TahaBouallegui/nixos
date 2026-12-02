@@ -25,6 +25,7 @@
       pkgs.mpv
       pkgs.burpsuite
       pkgs.kicad
+      pkgs.ltspice
       # ark stays the registered handler for application/* archives
       # (xdg-mime resolves org.kde.ark.desktop); dolphin the kio/trash
       # fallback for yazi (kio-extras = archive browsing, sftp/ftp/smb,
