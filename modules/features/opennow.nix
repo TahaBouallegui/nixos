@@ -1,5 +1,5 @@
 {self, ...}: let
-  version = "1.0.6";
+  version = "1.0.7-rc.2";
 
   mkOpennow = pkgs:
     pkgs.stdenv.mkDerivation (finalAttrs: {
@@ -17,8 +17,8 @@
       # Update: version + hash from https://github.com/OpenCloudGaming/OpenNOW/releases
       # (OpenNOW-Qt-<ver>-Linux-x64.deb digest, or SHA256SUMS asset).
       src = pkgs.fetchurl {
-        url = "https://github.com/OpenCloudGaming/OpenNOW/releases/download/v${version}/OpenNOW-Qt-${version}-Linux-x64.deb";
-        hash = "sha256-RDHu1wJUfYtu0myhyDgnGRfMYC2+0pNs8RDD5H7amgs=";
+        url = "https://github.com/OpenCloudGaming/OpenNOW/releases/download/v${version}/OpenNOW-Qt-1.0.7-Linux-x64.deb";
+        hash = "sha256-sO3w9FAk820rstDwy7j/n2U6wF2yfTn+5O0qW3Xvois=";
       };
 
       nativeBuildInputs = with pkgs; [
