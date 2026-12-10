@@ -21,7 +21,9 @@
       pkgs.pciutils
       pkgs.lsof
       pkgs.nix-tree
-      pkgs.nodejs
+      # deliberate: 26.x (latest npm); the default pkgs.nodejs is 24.x
+      pkgs.nodejs_26
+      pkgs.uv
       pkgs.python3
       pkgs.deepseek-harness
       # pkgs.deepseek-harness does not declare a runtime dependency on
