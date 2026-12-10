@@ -50,6 +50,9 @@
       packages.environment = inputs.wrappers.lib.wrapPackage {
         inherit pkgs;
         package = self'.packages.fish;
+        env = {
+          EDITOR = lib.getExe self'.packages.neovim;
+        };
         runtimeInputs = [
           # nix
           pkgs.nil

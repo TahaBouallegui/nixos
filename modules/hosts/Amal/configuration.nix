@@ -27,6 +27,7 @@
 
       self.nixosModules.desktop
       self.nixosModules.gaming
+      self.nixosModules.powersave
       self.nixosModules.searxng
       self.nixosModules.secretspec
 

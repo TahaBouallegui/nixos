@@ -7,6 +7,7 @@
       self.nixosModules.noctalia
       self.nixosModules.pkgs-stable
       self.nixosModules.opennow
+      self.nixosModules.gtk
 
     ];
 
