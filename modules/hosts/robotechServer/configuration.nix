@@ -12,13 +12,10 @@
       # Rajoutez ici les modules que vous voulez voir dans le système
       self.nixosModules.robotechServerHardware
 
-      self.nixosModules.faker
       self.nixosModules.nix
       self.nixosModules.nix-index
       self.nixosModules.nvidia
       self.nixosModules.tailscale
-      #self.nixosModules.sunshine
-      self.nixosModules.remote-desktop
       #self.nixosModules.immich
       self.nixosModules.searxng
       self.nixosModules.matrix

@@ -19,10 +19,8 @@
 
         self.nixosModules.pkgs-stable
 
-        self.nixosModules.base
         self.nixosModules.nix
 
-        self.nixosModules.moonlight
         self.nixosModules.sddm
 
         self.nixosModules.tailscale

@@ -100,7 +100,7 @@
         # AppDir). libssl.so.3 is dlopened by the Qt tls plugin and libvulkan by
         # SDL3 — neither is an ELF NEEDED, so autoPatchelf can't wire them.
         # LIBVA_DRIVERS_PATH points libva (store or bundled fallback) at the
-        # DRI drivers on /run/opengl-driver, mirroring moonlight-qt's wrapper.
+        # DRI drivers on /run/opengl-driver.
         # XKB_CONFIG_ROOT: the bundle vendors Ubuntu's libxkbcommon, whose
         # baked-in default include path /usr/share/X11/xkb doesn't exist on
         # NixOS (wayland keymap compile fails); xkbcommon honors this env var.

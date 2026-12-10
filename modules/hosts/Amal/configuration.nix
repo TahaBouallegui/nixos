@@ -11,7 +11,6 @@
       # Include the results of the hardware scan.
       self.nixosModules.amalHardware
 
-      self.nixosModules.base
       self.nixosModules.nix
       self.nixosModules.secrets
       self.nixosModules.nix-index

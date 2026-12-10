@@ -87,11 +87,11 @@
           pkgs.man-pages
           pkgs.man-pages-posix
           pkgs.wl-clipboard
+          pkgs.git
 
           # wrapped
           self'.packages.neovim
           self'.packages.qalc
-          self'.packages.git
           self'.packages.yazi
           self'.packages.bat
           self'.packages.btop

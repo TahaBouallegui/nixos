@@ -11,7 +11,7 @@ Personal NixOS monorepo (atb). Flake-parts + `vic/import-tree`. Three hosts:
   containing `/_` are skipped). Nothing is registered manually.
 - Every module file exports one option: `flake.nixosModules.<name> = { config, pkgs, ... }: { ... }`.
 - Layering:
-  - `modules/base/` — shared plumbing (`base`, `pkgs-stable`, `secrets`, `nix`
+  - `modules/base/` — shared plumbing (`pkgs-stable`, `secrets`, `nix`
     — the last is nix settings/gc/allowUnfree every host wants; it deliberately
     excludes `max-jobs`/`cores`, which track each machine's real core count).
   - `modules/features/` — host-agnostic, drop-in capabilities (tailscale, nvidia,
@@ -110,6 +110,16 @@ Never `git commit` unless atb explicitly asks.
   instead of its own store; not currently configured for any project in this
   repo.
 
+## Git identity
+
+- `modules/features/git.nix` is gone: it wrapped `pkgs.git` with
+  `GIT_AUTHOR_*`/`GIT_COMMITTER_*` env vars, which silently overrode every
+  repo's own `user.name`/`user.email` (and stamped one identity onto every
+  user of the shared shell). The `environment` shell now uses plain
+  `pkgs.git`; identity lives in each user's `~/.gitconfig`. If commits fail
+  with "Please tell me who you are", set it per user — never re-add identity
+  env vars to a wrapper.
+
 ## Firewall & tailscale
 
 - `modules/features/tailscale.nix` sets `networking.firewall.trustedInterfaces
@@ -124,8 +134,7 @@ Never `git commit` unless atb explicitly asks.
   shared module, never re-inline `services.tailscale.enable`.
 - Ports currently in use, check before adding a new network service:
   `8900` searxng, `8901` llama-cpp (was `8900`, collided), `2283` immich
-  (`openFirewall = true`), `3389` xrdp (`remote-desktop.nix`,
-  `allowedTCPPorts`), `8096`/`8920` jellyfin + `1900`/`7359` UDP
+  (`openFirewall = true`), `8096`/`8920` jellyfin + `1900`/`7359` UDP
   (`openFirewall = false` — tailnet-only, relies on `trustedInterfaces`
   above, not an open port), `445` samba (bound by `hosts
   allow`/`hosts deny`, not interface binding — see the wrapper-modules
@@ -217,12 +226,12 @@ Deploy with `sudo nixos-rebuild switch --flake /home/atb/.config/nixos#<host>`.
 
 ## Known pre-existing warts
 
-- Flake inputs `home-manager` and `microvm` are declared but currently
-  **unreferenced** by any module — `home-manager` looks aspirational,
-  `microvm` is orphaned leftover from the removed microVM feature (see next
-  point). Don't assume either is wired up; check before relying on it.
 - The microVM-on-`robotechServer` feature (`modules/features/microvms.nix`,
-  guests `vm1`/`vm2`) was removed. `robotechServer/configuration.nix` keeps a
-  commented-out `#self.nixosModules.microvms` import as a breadcrumb. If it
-  comes back, re-derive the module rather than trusting old memory of it —
-  don't assume the previous guest-networking/state layout still applies.
+  guests `vm1`/`vm2`) was removed; its `microvm` flake input has been pruned
+  from `flake.nix` too (the `home-manager` input this section used to flag as
+  aspirational was already gone — every declared input is referenced by a
+  module again). `robotechServer/configuration.nix` keeps a commented-out
+  `#self.nixosModules.microvms` import as a breadcrumb. If the feature comes
+  back, re-add the input and re-derive the module rather than trusting old
+  memory of it — don't assume the previous guest-networking/state layout still
+  applies.
