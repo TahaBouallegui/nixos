@@ -194,6 +194,19 @@
                 }
               );
 
+              "Mod+Shift+O".spawn-sh = lib.getExe (
+                config.pkgs.writeShellApplication {
+                  name = "ocr-region";
+                  text = ''
+                    tmp=$(mktemp --suffix=.png)
+                    trap 'rm -f "$tmp"' EXIT
+                    ${lib.getExe config.pkgs.grim} -g "$(${lib.getExe config.pkgs.slurp} -w 0)" "$tmp"
+                    text=$(${lib.getExe (config.pkgs.tesseract.override { enableLanguages = [ "eng" "fra" ]; })} "$tmp" - -l eng+fra)
+                    [ -n "$text" ] && printf '%s' "$text" | ${config.pkgs.wl-clipboard}/bin/wl-copy
+                  '';
+                }
+              );
+
               "Mod+Ctrl+Slash".show-hotkey-overlay = _: { };
 
               "Mod+G".spawn-sh = self.mkWhichKeyExe config.pkgs [
@@ -261,7 +274,19 @@
 
             xwayland-satellite.path = lib.getExe config.pkgs.xwayland-satellite;
 
-            spawn-at-startup = [ noctaliaExe ];
+            # Per-session automounter: NixOS has no udiskie module and user
+            # services can't be enabled system-wide, so udiskie rides the niri
+            # session, same as noctalia. Noctalia exposes no tray, hence
+            # --no-tray; mount/unmount events surface as notifications instead.
+            spawn-at-startup = [
+              noctaliaExe
+              (lib.getExe (
+                config.pkgs.writeShellApplication {
+                  name = "udiskie-session";
+                  text = ''exec ${lib.getExe config.pkgs.udiskie} --automount --notify --no-tray'';
+                }
+              ))
+            ];
           };
       };
     };
