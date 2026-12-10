@@ -9,6 +9,7 @@
         smart-enter = smart-enter;
         gvfs = gvfs;
         zoom = zoom;
+        mount = mount;
       };
 
       flavors = {
@@ -172,6 +173,15 @@
                 on = [ "M" ];
                 run = "plugin gvfs -- select-then-mount";
                 desc = "Select a device then mount it over gvfs";
+              }
+              # mount.yazi lists every disk/partition with mount state
+              # (m mount, u unmount, e eject, l enters the mount point).
+              # "M" is taken by gvfs above, and bare letters are all bound
+              # or prefix keys (m/g/c/t/,), so it rides the goto family.
+              {
+                on = [ "g" "m" ];
+                run = "plugin mount";
+                desc = "List disks and mount/unmount/eject them";
               }
             ];
           };
