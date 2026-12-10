@@ -23,10 +23,15 @@
       pkgs.proton-vpn
       pkgs.prusa-slicer
       pkgs.orca-slicer
+      pkgs.printrun # Pronterface GUI + Pronsole/Printcore: 3D-printer G-code host
       pkgs.mpv
       pkgs.burpsuite
       pkgs.kicad
       pkgs.ltspice
+      pkgs.freecad
+      # texliveFull: every TeX Live package plus docs; by far the biggest
+      # single addition to the desktop closure.
+      pkgs.texliveFull
       # ark stays the registered handler for application/* archives
       # (xdg-mime resolves org.kde.ark.desktop); dolphin the kio/trash
       # fallback for yazi (kio-extras = archive browsing, sftp/ftp/smb,
