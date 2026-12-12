@@ -5,6 +5,7 @@
   flake.nixosModules.ai = {
     pkgs,
     pkgs-stable,
+    lib,
     ...
   }: {
     environment.systemPackages = [
@@ -103,6 +104,30 @@
         batch-size = 4096;
         ubatch-size = 512;
         flash-attn = "on";
+      };
+    };
+
+    # Boot service for the web profile: runs as atb (the ~/.dsh owner) before
+    # any login, with no sandboxing options -- ProtectHome & co. would hide the
+    # real home, and dsh rewrites ~/.dsh/profiles/web/cordis.yml every boot.
+    # Loopback-only on purpose: this service has a shell as atb.
+    systemd.services.dsh-web = {
+      description = "DeepSeek Harness web profile";
+      wantedBy = ["multi-user.target"];
+      after = ["network.target"];
+      serviceConfig = {
+        User = "atb";
+        WorkingDirectory = "/home/atb";
+        Environment = [
+          "HOME=/home/atb"
+          # system profile + sudo wrappers, plus git/ripgrep: the two the agent
+          # needs that no module puts in systemPackages (the interactive shell
+          # gets them from the environment wrapper's baked-in PATH instead)
+          "PATH=${lib.makeBinPath [pkgs.git pkgs.ripgrep]}:/run/wrappers/bin:/run/current-system/sw/bin"
+        ];
+        ExecStart = "${lib.getExe pkgs.deepseek-harness} web --no-open --host 127.0.0.1 --port 3080";
+        Restart = "on-failure";
+        RestartSec = 5;
       };
     };
   };
