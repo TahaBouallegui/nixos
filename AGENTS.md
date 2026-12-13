@@ -133,7 +133,8 @@ Never `git commit` unless atb explicitly asks.
   `robotechServer` after it had been live for a while; always import the
   shared module, never re-inline `services.tailscale.enable`.
 - Ports currently in use, check before adding a new network service:
-  `8900` searxng, `8901` llama-cpp (was `8900`, collided), `2283` immich
+  `8900` searxng, `8901` llama-cpp (was `8900`, collided), `3080` dsh-web
+  (loopback-only, `modules/features/ai.nix`), `2283` immich
   (`openFirewall = true`), `8096`/`8920` jellyfin + `1900`/`7359` UDP
   (`openFirewall = false` — tailnet-only, relies on `trustedInterfaces`
   above, not an open port), `445` samba (bound by `hosts

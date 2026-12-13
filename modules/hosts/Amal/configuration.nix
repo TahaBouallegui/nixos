@@ -130,6 +130,9 @@
       shell = self.packages.${pkgs.stdenv.hostPlatform.system}.environment;
     };
 
+    # run the ai.nix dsh-web boot service as this user
+    services.dsh-web.user = "atb";
+
     environment.sessionVariables = {
       NH_FLAKE = "/home/atb/.config/nixos";
       NIXD_HOST = "amal";
