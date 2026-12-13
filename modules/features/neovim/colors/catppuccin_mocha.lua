@@ -7,6 +7,9 @@
 local C = require("colorscheme")
 
 local highlights = {
+    -- Dim-text groups (Comment/LineNr/EndOfBuffer/Whitespace/SnacksIndent) are
+    -- lifted above the official catppuccin/nvim values: kitty's
+    -- background_opacity = 0.8 washes the surface1/overlay2 grays out.
     -- Editor
     ColorColumn = { bg = C.surface0 },
     Conceal = { fg = C.overlay1 },
@@ -17,12 +20,12 @@ local highlights = {
     CursorLineNr = { fg = C.lavender },
     Dimmed = { fg = C.overlay1 },
     Directory = { fg = C.blue },
-    EndOfBuffer = { fg = C.surface1 },
+    EndOfBuffer = { fg = C.surface2 },
     ErrorMsg = { fg = C.red, style = "bold,italic" },
     FoldColumn = { fg = C.overlay0 },
     Folded = { fg = C.blue, bg = C.surface1 },
     IncSearch = { fg = C.mantle, bg = "#7ec9d8" }, -- darken(sky, 0.90, base)
-    LineNr = { fg = C.surface1 },
+    LineNr = { fg = C.overlay0 },
     MatchParen = { fg = C.peach, bg = "#393b4d", style = "bold" }, -- darken(surface1, 0.70, base)
     ModeMsg = { fg = C.text, style = "bold" },
     MoreMsg = { fg = C.blue },
@@ -59,13 +62,13 @@ local highlights = {
     Visual = { bg = C.surface1 },
     VisualNOS = { bg = C.surface1, style = "bold" },
     WarningMsg = { fg = C.yellow },
-    Whitespace = { fg = C.surface1 },
+    Whitespace = { fg = C.surface2 },
     WildMenu = { bg = C.overlay0 },
     WinSeparator = { fg = C.crust },
     lCursor = { fg = C.base, bg = C.rosewater },
 
     -- snacks.nvim indent guides (its own defaults link these to NonText/Special)
-    SnacksIndent = { fg = C.surface1 },
+    SnacksIndent = { fg = C.surface2 },
     SnacksIndentScope = { fg = C.teal },
 
     -- Diff (backgrounds = official darken(color, ratio, base) precomputed)
@@ -88,7 +91,7 @@ local highlights = {
     -- Syntax
     Boolean = { fg = C.peach },
     Character = { fg = C.teal },
-    Comment = { fg = C.overlay2, style = "italic" },
+    Comment = { fg = C.subtext0, style = "italic" },
     Conditional = { fg = C.mauve, style = "italic" },
     Constant = { fg = C.peach },
     Debug = { link = "Special" },
